@@ -79,6 +79,16 @@ def send_email(body: str):
         print(f"邮件发送失败: {e}")
 
 
+def format_timestamp(timestamp) -> str:
+    """安全格式化毫秒时间戳；缺失或无效时返回提示文本。"""
+    if timestamp is None:
+        return "未知"
+    try:
+        return datetime.fromtimestamp(float(timestamp) / 1000).strftime("%Y-%m-%d %H:%M:%S")
+    except (TypeError, ValueError, OverflowError):
+        return "未知"
+
+
 def user_info():
     """
     获取用户信息
@@ -99,9 +109,7 @@ def user_info():
         logger.warning(content["message"])
     else:
         data = content["data"]
-        super_vip_exp_at = datetime.fromtimestamp(
-            data["super_vip_exp_at"] / 1000
-        ).strftime("%Y-%m-%d %H:%M:%S")
+        super_vip_exp_at = format_timestamp(data.get("super_vip_exp_at"))
         cap_sign = data["cap_sign"]
         notify_message = ""
         if cap_sign["sign_daily"]:
